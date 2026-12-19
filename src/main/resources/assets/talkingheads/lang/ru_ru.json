@@ -1,46 +1,91 @@
 {
-  "modmenu.descriptionTranslation.${mod_id}": "Клиентский Аддон для Plasmo Voice и Simple Voice Chat, который масштабирует головы игроков во время разговора.",
+  "modmenu.descriptionTranslation.${mod_id}": "Клиентский Аддон для Plasmo Voice и Simple Voice Chat, который анимирует головы игроков во время разговора.",
 
-  "${mod_id}.modmenu.title": "§lКонфигурация ${mod_name}",
-  "${mod_id}.modmenu.no_config_library_screen.message": "Необходимо установить §6§lYet Another Config Lib [YACL]§f, чтобы открыть экран настроек ${mod_name}\n\n§a§lОткрыть страницу §6§lYACL §a§lна Modrinth?",
+  "${mod_id}.config.title": "§lКонфигурация ${mod_name}",
+  "${mod_id}.config.done": "Готово",
+  "${mod_id}.config.done.description": "Сохранить настройки и закрыть экран.",
+  "${mod_id}.config.on": "Вкл",
+  "${mod_id}.config.off": "Выкл",
+  "${mod_id}.config.hint.reset": "ПКМ - сбросить по умолчанию.",
 
-  "${mod_id}.modmenu.group.general.name": "§lОбщие настройки",
-  "${mod_id}.modmenu.group.experimental.name": "§lЭкспериментальные настройки",
+  "${mod_id}.config.category.voice.name": "§lГолосовые моды",
+  "${mod_id}.config.category.animation.name": "§lАнимация",
+  "${mod_id}.config.category.helmet.name": "§lШлем",
 
-  "${mod_id}.modmenu.option.enableMod.name": "Включить мод",
-  "${mod_id}.modmenu.option.enableMod.description": "Активирует или отключает все функции мода.",
+  "${mod_id}.config.option.enableMod.name": "Включить мод",
+  "${mod_id}.config.option.enableMod.description": "Активирует или отключает все функции мода.",
 
-  "${mod_id}.modmenu.option.use_plasmo_voice.name": "Использовать PlasmoVoice",
-  "${mod_id}.modmenu.option.use_plasmo_voice.description": "Интегрировать TalkingHeads с PlasmoVoice для обнаружения речи.",
+  "${mod_id}.config.option.use_plasmo_voice.name": "Plasmo Voice",
+  "${mod_id}.config.option.use_plasmo_voice.description": "Интегрировать TalkingHeads с PlasmoVoice для обнаружения речи.",
 
-  "${mod_id}.modmenu.option.use_simple_voice_chat.name": "Использовать SimpleVoiceChat",
-  "${mod_id}.modmenu.option.use_simple_voice_chat.description": "Интегрировать TalkingHeads с SimpleVoiceChat для обнаружения речи.",
+  "${mod_id}.config.option.use_simple_voice_chat.name": "Simple Voice",
+  "${mod_id}.config.option.use_simple_voice_chat.description": "Интегрировать TalkingHeads с SimpleVoiceChat для обнаружения речи.",
 
-  "${mod_id}.modmenu.option.removedVolume.name": "Обратная интерполяция",
-  "${mod_id}.modmenu.option.removedVolume.description": "Как быстро уменьшается голова после завершения речи.",
+  "${mod_id}.config.option.animation.name": "Анимация",
+  "${mod_id}.config.option.animation.description": "Как двигается голова, пока игрок говорит.",
 
-  "${mod_id}.modmenu.option.scaleX.name": "Масштаб головы по X-оси",
-  "${mod_id}.modmenu.option.scaleX.description": "Изменяет размер головы по горизонтальной оси (X).",
+  "${mod_id}.config.option.scaleX.name": "Масштаб головы по X-оси",
+  "${mod_id}.config.option.scaleX.description": "Изменяет размер головы по горизонтальной оси (X).",
 
-  "${mod_id}.modmenu.option.scaleY.name": "Масштаб головы по Y-оси",
-  "${mod_id}.modmenu.option.scaleY.description": "Изменяет размер головы по вертикальной оси (Y).",
+  "${mod_id}.config.option.scaleY.name": "Масштаб головы по Y-оси",
+  "${mod_id}.config.option.scaleY.description": "Изменяет размер головы по вертикальной оси (Y).",
 
-  "${mod_id}.modmenu.option.scaleZ.name": "Масштаб головы по Z-оси",
-  "${mod_id}.modmenu.option.scaleZ.description": "Изменяет глубину головы по оси Z.",
+  "${mod_id}.config.option.scaleZ.name": "Масштаб головы по Z-оси",
+  "${mod_id}.config.option.scaleZ.description": "Изменяет глубину головы по оси Z.",
 
-  "${mod_id}.modmenu.option.helmetHideWhileTalking.name": "Скрывать шлем во время разговора",
-  "${mod_id}.modmenu.option.helmetHideWhileTalking.description": "Скрывает шлем, пока игрок говорит, шлем появляется снова через короткую задержку.",
+  "${mod_id}.config.option.nodAngle.name": "Угол кивка",
+  "${mod_id}.config.option.nodAngle.description": "Насколько голова наклоняется вперед при полной громкости.",
 
-  "${mod_id}.modmenu.option.helmetShowDelay.name": "Задержка показа шлема (сек)",
-  "${mod_id}.modmenu.option.helmetShowDelay.description": "Время в секундах до повторного отображения шлема после того, как игрок перестал говорить.",
+  "${mod_id}.config.option.squishAmount.name": "Сила сплющивания",
+  "${mod_id}.config.option.squishAmount.description": "Насколько голова сплющивается при полной громкости. Чем ниже, тем шире.",
 
-  "${mod_id}.modmenu.formatter.enabled_or_disabled.true": "Включено",
-  "${mod_id}.modmenu.formatter.enabled_or_disabled.false": "Выключено",
+  "${mod_id}.config.option.bounceHeight.name": "Высота подпрыгивания",
+  "${mod_id}.config.option.bounceHeight.description": "Насколько высоко подпрыгивает голова при полной громкости, в блоках.",
+
+  "${mod_id}.config.option.jawSplitHeight.name": "Высота разреза",
+  "${mod_id}.config.option.jawSplitHeight.description": "Где разрезается голова, в пикселях от низа головы.",
+
+  "${mod_id}.config.option.liftSplitHeight.name": "Высота разреза",
+  "${mod_id}.config.option.liftSplitHeight.description": "Где разрезается голова, в пикселях от низа головы.",
+
+  "${mod_id}.config.option.splitAngle.name": "Угол челюсти",
+  "${mod_id}.config.option.splitAngle.description": "Насколько широко открывается голова при полной громкости.",
+
+  "${mod_id}.config.option.splitLift.name": "Высота подъема",
+  "${mod_id}.config.option.splitLift.description": "Насколько поднимается верхняя часть головы при полной громкости, в пикселях.",
+
+  "${mod_id}.config.option.fadeTime.name": "Время затухания",
+  "${mod_id}.config.option.fadeTime.description": "Сколько времени анимация успокаивается после того, как игрок замолчал.",
+
+  "${mod_id}.config.option.helmetHideWhileTalking.name": "Скрывать шлем во время разговора",
+  "${mod_id}.config.option.helmetHideWhileTalking.description": "Скрывает шлем, пока игрок говорит, шлем появляется снова через короткую задержку.",
+
+  "${mod_id}.config.option.helmetShowDelay.name": "Задержка показа шлема (сек)",
+  "${mod_id}.config.option.helmetShowDelay.description": "Время в секундах до повторного отображения шлема после того, как игрок перестал говорить.",
+
+  "${mod_id}.animation.scale": "Масштаб (по умолчанию)",
+  "${mod_id}.animation.squish": "Сплющивание",
+  "${mod_id}.animation.nod": "Кивок",
+  "${mod_id}.animation.bounce": "Пружинка",
+  "${mod_id}.animation.split_jaw": "Челюсть",
+  "${mod_id}.animation.split_lift": "Разделение",
+
+  "${mod_id}.config.preview.no_world": "Зайди в мир, чтобы увидеть предпросмотр",
+  "${mod_id}.config.preview.subject": "Скин",
+  "${mod_id}.config.preview.subject.description": "Какой скин у игрока в предпросмотре.",
+  "${mod_id}.config.preview.subject.you": "Ты",
+  "${mod_id}.config.preview.subject.steve": "Стив",
+  "${mod_id}.config.preview.subject.mascot": "Талисман",
+  "${mod_id}.config.preview.microphone": "Микрофон",
+  "${mod_id}.config.preview.microphone.description": "Слушать микрофон и анимировать игрока в предпросмотре, пока ты говоришь.",
+  "${mod_id}.config.preview.microphone.failed": "Недоступен",
+  "${mod_id}.config.preview.simulate": "Имитация",
+  "${mod_id}.config.preview.simulate.description": "Проигрывать случайную речь, чтобы увидеть анимацию без микрофона.",
 
   "key.category.${mod_id}.${mod_id}": "Talking Heads",
 
   "${mod_id}.keybinding.modToggle": "Включить/Выключить мод",
-  "${mod_id}.keybinding.modSettings": "Меню настроек",
+  "${mod_id}.keybinding.config": "Меню настроек",
   "${mod_id}.keybinding.modToggle.actionbar.true": "§7включён",
   "${mod_id}.keybinding.modToggle.actionbar.false": "§7выключен"
 }

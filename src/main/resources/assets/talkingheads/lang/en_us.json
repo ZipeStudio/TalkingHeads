@@ -1,47 +1,91 @@
 {
   "modmenu.descriptionTranslation.${mod_id}": "${mod_description}",
 
-  "${mod_id}.modmenu.title": "§l${mod_name} Configuration",
-  "${mod_id}.modmenu.no_config_library_screen.message": "You need to install §6§lYet Another Config Lib [YACL]§f to open ${mod_name} Configuration Screen\n\n§a§lOpen §6§lYACL §a§lModrinth page?",
+  "${mod_id}.config.title": "§l${mod_name} Configuration",
+  "${mod_id}.config.done": "Done",
+  "${mod_id}.config.done.description": "Save the settings and close this screen.",
+  "${mod_id}.config.on": "On",
+  "${mod_id}.config.off": "Off",
+  "${mod_id}.config.hint.reset": "Right-click to reset to default.",
 
-  "${mod_id}.modmenu.category.general.name": "§lGeneral",
-  "${mod_id}.modmenu.group.general.name": "§lGeneral",
-  "${mod_id}.modmenu.group.experimental.name": "§lExperimental",
+  "${mod_id}.config.category.voice.name": "§lVoice Mods",
+  "${mod_id}.config.category.animation.name": "§lAnimation",
+  "${mod_id}.config.category.helmet.name": "§lHelmet",
 
-  "${mod_id}.modmenu.option.enableMod.name": "Enable Mod",
-  "${mod_id}.modmenu.option.enableMod.description": "Turns all mod features on or off.",
+  "${mod_id}.config.option.enableMod.name": "Enable Mod",
+  "${mod_id}.config.option.enableMod.description": "Turns all mod features on or off.",
 
-  "${mod_id}.modmenu.option.use_plasmo_voice.name": "Use PlasmoVoice",
-  "${mod_id}.modmenu.option.use_plasmo_voice.description": "Integrate TalkingHeads with PlasmoVoice for talking detection.",
+  "${mod_id}.config.option.use_plasmo_voice.name": "Plasmo Voice",
+  "${mod_id}.config.option.use_plasmo_voice.description": "Integrate TalkingHeads with PlasmoVoice for talking detection.",
 
-  "${mod_id}.modmenu.option.use_simple_voice_chat.name": "Use SimpleVoiceChat",
-  "${mod_id}.modmenu.option.use_simple_voice_chat.description": "Integrate TalkingHeads with SimpleVoiceChat for talking detection.",
+  "${mod_id}.config.option.use_simple_voice_chat.name": "Simple Voice",
+  "${mod_id}.config.option.use_simple_voice_chat.description": "Integrate TalkingHeads with SimpleVoiceChat for talking detection.",
 
-  "${mod_id}.modmenu.option.removedVolume.name": "Reverse interpolation",
-  "${mod_id}.modmenu.option.removedVolume.description": "How quickly the head decreases after the end of speech.",
+  "${mod_id}.config.option.animation.name": "Animation",
+  "${mod_id}.config.option.animation.description": "How the head moves while the player is talking.",
 
-  "${mod_id}.modmenu.option.scaleX.name": "Head Scale X",
-  "${mod_id}.modmenu.option.scaleX.description": "Adjusts head size along the X-axis (horizontal).",
+  "${mod_id}.config.option.scaleX.name": "Head Scale X",
+  "${mod_id}.config.option.scaleX.description": "Adjusts head size along the X-axis (horizontal).",
 
-  "${mod_id}.modmenu.option.scaleY.name": "Head Scale Y",
-  "${mod_id}.modmenu.option.scaleY.description": "Adjusts head size along the Y-axis (vertical).",
+  "${mod_id}.config.option.scaleY.name": "Head Scale Y",
+  "${mod_id}.config.option.scaleY.description": "Adjusts head size along the Y-axis (vertical).",
 
-  "${mod_id}.modmenu.option.scaleZ.name": "Head Scale Z",
-  "${mod_id}.modmenu.option.scaleZ.description": "Adjusts the depth of the head along the Z-axis.",
+  "${mod_id}.config.option.scaleZ.name": "Head Scale Z",
+  "${mod_id}.config.option.scaleZ.description": "Adjusts the depth of the head along the Z-axis.",
 
-  "${mod_id}.modmenu.option.helmetHideWhileTalking.name": "Hide Helmet While Talking",
-  "${mod_id}.modmenu.option.helmetHideWhileTalking.description": "Hides the helmet while the player is speaking, reappears after a short delay.",
+  "${mod_id}.config.option.nodAngle.name": "Nod Angle",
+  "${mod_id}.config.option.nodAngle.description": "How far the head tilts forward at full voice.",
 
-  "${mod_id}.modmenu.option.helmetShowDelay.name": "Helmet Show Delay (s)",
-  "${mod_id}.modmenu.option.helmetShowDelay.description": "Time in seconds to wait after the player stops talking before showing the helmet again.",
+  "${mod_id}.config.option.squishAmount.name": "Squish Amount",
+  "${mod_id}.config.option.squishAmount.description": "How much the head flattens at full voice. It gets wider as it gets shorter.",
 
-  "${mod_id}.modmenu.formatter.enabled_or_disabled.true": "Enabled",
-  "${mod_id}.modmenu.formatter.enabled_or_disabled.false": "Disabled",
+  "${mod_id}.config.option.bounceHeight.name": "Bounce Height",
+  "${mod_id}.config.option.bounceHeight.description": "How high the head jumps at full voice, in blocks.",
+
+  "${mod_id}.config.option.jawSplitHeight.name": "Split Height",
+  "${mod_id}.config.option.jawSplitHeight.description": "Where the head is cut, in pixels from the bottom of the head.",
+
+  "${mod_id}.config.option.liftSplitHeight.name": "Split Height",
+  "${mod_id}.config.option.liftSplitHeight.description": "Where the head is cut, in pixels from the bottom of the head.",
+
+  "${mod_id}.config.option.splitAngle.name": "Jaw Angle",
+  "${mod_id}.config.option.splitAngle.description": "How wide the head opens at full voice.",
+
+  "${mod_id}.config.option.splitLift.name": "Lift Height",
+  "${mod_id}.config.option.splitLift.description": "How far the upper part of the head rises at full voice, in pixels.",
+
+  "${mod_id}.config.option.fadeTime.name": "Fade Time",
+  "${mod_id}.config.option.fadeTime.description": "How long the animation takes to settle after the player stops talking.",
+
+  "${mod_id}.config.option.helmetHideWhileTalking.name": "Hide Helmet While Talking",
+  "${mod_id}.config.option.helmetHideWhileTalking.description": "Hides the helmet while the player is speaking, reappears after a short delay.",
+
+  "${mod_id}.config.option.helmetShowDelay.name": "Helmet Show Delay (s)",
+  "${mod_id}.config.option.helmetShowDelay.description": "Time in seconds to wait after the player stops talking before showing the helmet again.",
+
+  "${mod_id}.animation.scale": "Scale (Default)",
+  "${mod_id}.animation.squish": "Squish",
+  "${mod_id}.animation.nod": "Nod",
+  "${mod_id}.animation.bounce": "Bounce",
+  "${mod_id}.animation.split_jaw": "Chomp",
+  "${mod_id}.animation.split_lift": "Split",
+
+  "${mod_id}.config.preview.no_world": "Join a world to see the preview",
+  "${mod_id}.config.preview.subject": "Skin",
+  "${mod_id}.config.preview.subject.description": "Which skin the preview player uses.",
+  "${mod_id}.config.preview.subject.you": "You",
+  "${mod_id}.config.preview.subject.steve": "Steve",
+  "${mod_id}.config.preview.subject.mascot": "Mascot",
+  "${mod_id}.config.preview.microphone": "Microphone",
+  "${mod_id}.config.preview.microphone.description": "Listen to your microphone and animate the preview player while you talk.",
+  "${mod_id}.config.preview.microphone.failed": "Unavailable",
+  "${mod_id}.config.preview.simulate": "Simulate",
+  "${mod_id}.config.preview.simulate.description": "Play random talking so you can see the animation without a microphone.",
 
   "key.category.${mod_id}.${mod_id}": "Talking Heads",
 
   "${mod_id}.keybinding.modToggle": "Enable/Disable mod",
-  "${mod_id}.keybinding.modSettings": "Settings Menu",
+  "${mod_id}.keybinding.config": "Settings Menu",
   "${mod_id}.keybinding.modToggle.actionbar.true": "§7enabled",
   "${mod_id}.keybinding.modToggle.actionbar.false": "§7disabled"
 }

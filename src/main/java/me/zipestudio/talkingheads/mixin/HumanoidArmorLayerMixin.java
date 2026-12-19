@@ -3,10 +3,9 @@ package me.zipestudio.talkingheads.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import me.zipestudio.talkingheads.THClient;
-import me.zipestudio.talkingheads.client.THManager;
+import me.zipestudio.talkingheads.client.TalkingHeadsClient;
+import me.zipestudio.talkingheads.client.TalkingHeadsManager;
 
-import me.zipestudio.talkingheads.utils.talkingheads.interfaces.PlayerRenderStateWithParent;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -29,7 +28,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 /*import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
 
-//? >=1.21.2 {
+//? if >=1.21.9 {
 import me.zipestudio.talkingheads.utils.talkingheads.interfaces.PlayerRenderStateWithParent;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 //?}
@@ -37,169 +36,138 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 @Mixin(HumanoidArmorLayer.class)
 public abstract class HumanoidArmorLayerMixin {
 
-    //? if >=1.21.9 {
-    @WrapOperation(
-            method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V",
-                    ordinal = 3
-            )
-    )
-    private void onRenderArmor(HumanoidArmorLayer<?, ?, ?> instance, PoseStack matrixStack, SubmitNodeCollector queue, ItemStack stack, EquipmentSlot slot, int light, HumanoidRenderState state, Operation<Void> original, @Local(argsOnly = true) HumanoidRenderState bipedState) {
+	//? if >=1.21.9 {
+	@WrapOperation(
+			method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V",
+					ordinal = 3
+			)
+	)
+	private void onRenderArmor(HumanoidArmorLayer<?, ?, ?> instance, PoseStack matrixStack, SubmitNodeCollector queue, ItemStack stack, EquipmentSlot slot, int light, HumanoidRenderState state, Operation<Void> original, @Local(argsOnly = true) HumanoidRenderState bipedState) {
 
-        boolean isHead = slot == EquipmentSlot.HEAD;
-        Player player = (state instanceof PlayerRenderStateWithParent parent)
-                ? parent.talkingheads$getEntity()
-                : null;
+		boolean isHead = slot == EquipmentSlot.HEAD;
+		Player player = (state instanceof PlayerRenderStateWithParent parent)
+				? parent.talkingheads$getEntity()
+				: null;
 
-        if (isHead && player != null) {
-            if (shouldSkipHelmetRender(player)) {
-                return;
-            }
-        }
+		if (isHead && player != null) {
+			if (shouldSkipHelmetRender(player)) {
+				return;
+			}
+		}
 
-        original.call(instance, matrixStack, queue, stack, slot, light, bipedState);
+		original.call(instance, matrixStack, queue, stack, slot, light, bipedState);
 
-    }
-    //?} elif >=1.21.2 {
-    /*@WrapOperation(
-            method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V",
-                    ordinal = 3
-            )
-    )
-    private void renderInject(HumanoidArmorLayer<?, ?, ?> instance, PoseStack poseStack, MultiBufferSource multiBufferSource, ItemStack itemStack, EquipmentSlot equipmentSlot, int i, HumanoidModel<?> humanoidModel, Operation<Void> original, @Local(argsOnly = true) HumanoidRenderState bipedState) {
+	}
+	//?} else {
 
-        boolean isHead = equipmentSlot == EquipmentSlot.HEAD;
-        Player player = (bipedState instanceof PlayerRenderStateWithParent parent)
-                ? parent.talkingheads$getEntity()
-                : null;
+	/*//? if fabric {
+	@Inject(
+			at = @At("HEAD"),
+			method = "renderArmorPiece*",
+			cancellable = true
+	)
+	private void renderInject(PoseStack poseStack, MultiBufferSource multiBufferSource, LivingEntity livingEntity, EquipmentSlot equipmentSlot, int i, HumanoidModel<?> humanoidModel, CallbackInfo ci) {
 
-        if (isHead && player != null) {
-            poseStack.pushPose();
-            THManager.renderHead(player.getUUID(), poseStack);
+		if (!(livingEntity instanceof Player player) || equipmentSlot != EquipmentSlot.HEAD) {
+			return;
+		}
 
-            if (shouldSkipHelmetRender(player)) {
-                poseStack.popPose();
-                return;
-            }
-        }
+		UUID uuid = player.getUUID();
+		TalkingHeadsManager.renderHead(uuid, humanoidModel);
 
-        original.call(instance, poseStack, multiBufferSource, itemStack, equipmentSlot, i, humanoidModel);
+		if (shouldSkipHelmetRender(player)) {
+			ci.cancel();
+		}
 
-        if (isHead && player != null) {
-            poseStack.popPose();
-        }
+	}
+	//?} elif neoforge {
+	/^@WrapOperation(
+			method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V",
+					ordinal = 3
+			)
+	)
+	private void renderInject(
+			HumanoidArmorLayer<?, ?, ?> instance,
+			PoseStack poseStack,
+			MultiBufferSource multiBufferSource,
+			LivingEntity livingEntity,
+			EquipmentSlot equipmentSlot,
+			int packedLight,
+			HumanoidModel<?> humanoidModel,
+			float limbSwing,
+			float limbSwingAmount,
+			float partialTick,
+			float ageInTicks,
+			float netHeadYaw,
+			float headPitch,
+			Operation<Void> original
+	) {
 
-    }
-    *///?} else {
+		if (livingEntity instanceof Player player) {
 
-    /*//? if fabric {
-    @Inject(
-            at = @At("HEAD"),
-            method = "renderArmorPiece*",
-            cancellable = true
-    )
-    private void renderInject(PoseStack poseStack, MultiBufferSource multiBufferSource, LivingEntity livingEntity, EquipmentSlot equipmentSlot, int i, HumanoidModel<?> humanoidModel, CallbackInfo ci) {
+			TalkingHeadsManager.renderHead(player.getUUID(), humanoidModel);
+			if (shouldSkipHelmetRender(player)) {
+				return;
+			}
 
-        if (!(livingEntity instanceof Player player) || equipmentSlot != EquipmentSlot.HEAD) {
-            return;
-        }
+		}
 
-        UUID uuid = player.getUUID();
-        THManager.renderHead(uuid, humanoidModel);
+		original.call(instance, poseStack, multiBufferSource, livingEntity, equipmentSlot, packedLight, humanoidModel, limbSwing, limbSwingAmount, partialTick, ageInTicks, netHeadYaw, headPitch);
+	}
+	^///?} elif forge {
+	/^@WrapOperation(
+			method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V",
+					ordinal = 3
+			)
+	)
+	private void renderInject(
+			HumanoidArmorLayer<?, ?, ?> instance,
+			PoseStack poseStack,
+			MultiBufferSource multiBufferSource,
+			LivingEntity livingEntity,
+			EquipmentSlot equipmentSlot,
+			int packedLight,
+			HumanoidModel<?> humanoidModel,
+			Operation<Void> original
+	) {
 
-        if (shouldSkipHelmetRender(player)) {
-            ci.cancel();
-        }
+		if (livingEntity instanceof Player player) {
 
-    }
-    //?} elif neoforge {
-    /^@WrapOperation(
-            method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V",
-                    ordinal = 3
-            )
-    )
-    private void renderInject(
-            HumanoidArmorLayer<?, ?, ?> instance,
-            PoseStack poseStack,
-            MultiBufferSource multiBufferSource,
-            LivingEntity livingEntity,
-            EquipmentSlot equipmentSlot,
-            int packedLight,
-            HumanoidModel<?> humanoidModel,
-            float limbSwing,
-            float limbSwingAmount,
-            float partialTick,
-            float ageInTicks,
-            float netHeadYaw,
-            float headPitch,
-            Operation<Void> original
-    ) {
+			TalkingHeadsManager.renderHead(player.getUUID(), humanoidModel);
+			if (shouldSkipHelmetRender(player)) {
+				return;
+			}
 
-        if (livingEntity instanceof Player player) {
+		}
 
-            THManager.renderHead(player.getUUID(), humanoidModel);
-            if (shouldSkipHelmetRender(player)) {
-                return;
-            }
+		original.call(instance, poseStack, multiBufferSource, livingEntity, equipmentSlot, packedLight, humanoidModel);
+	}
+	^///?}
+	*///?}
 
-        }
+	@Unique
+	private boolean shouldSkipHelmetRender(Player player) {
+		if (!TalkingHeadsClient.getConfig().isHelmetHideWhileTalking()) {
+			return false;
+		}
 
-        original.call(instance, poseStack, multiBufferSource, livingEntity, equipmentSlot, packedLight, humanoidModel, limbSwing, limbSwingAmount, partialTick, ageInTicks, netHeadYaw, headPitch);
-    }
-    ^///?} elif forge {
-    /^@WrapOperation(
-            method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V",
-                    ordinal = 3
-            )
-    )
-    private void renderInject(
-            HumanoidArmorLayer<?, ?, ?> instance,
-            PoseStack poseStack,
-            MultiBufferSource multiBufferSource,
-            LivingEntity livingEntity,
-            EquipmentSlot equipmentSlot,
-            int packedLight,
-            HumanoidModel<?> humanoidModel,
-            Operation<Void> original
-    ) {
+		Long lastTalk = TalkingHeadsManager.LAST_TALK_TIME.get(player.getUUID());
+		boolean playerTalking = TalkingHeadsManager.isPlayerTalking(player.getUUID());
 
-        if (livingEntity instanceof Player player) {
+		long now = System.currentTimeMillis();
+		long delayMs = (long) (TalkingHeadsClient.getConfig().getHelmetShowDelay() * 1000);
+		boolean inDelay = lastTalk != null && (now - lastTalk) < delayMs;
 
-            THManager.renderHead(player.getUUID(), humanoidModel);
-            if (shouldSkipHelmetRender(player)) {
-                return;
-            }
-
-        }
-
-        original.call(instance, poseStack, multiBufferSource, livingEntity, equipmentSlot, packedLight, humanoidModel);
-    }
-    ^///?}
-    *///?}
-
-    @Unique
-    private boolean shouldSkipHelmetRender(Player player) {
-        if (!THClient.getLeafyConfig().isHelmetHideWhileTalking()) return false;
-
-        Long lastTalk = THManager.LAST_TALK_TIME.get(player.getUUID());
-        boolean playerTalking = THManager.isPlayerTalking(player.getUUID());
-
-        long now = System.currentTimeMillis();
-        long delayMs = (long) (THClient.getLeafyConfig().getHelmetShowDelay() * 1000);
-        boolean inDelay = lastTalk != null && (now - lastTalk) < delayMs;
-
-        return playerTalking || inDelay;
-    }
+		return playerTalking || inDelay;
+	}
 
 }

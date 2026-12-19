@@ -4,12 +4,12 @@ import de.maxhenkel.voicechat.api.*;
 import de.maxhenkel.voicechat.api.events.*;
 
 import lombok.Getter;
-import me.zipestudio.talkingheads.THClient;
-import me.zipestudio.talkingheads.THServer;
-import me.zipestudio.talkingheads.config.LeafyConfig;
+import me.zipestudio.talkingheads.TalkingHeads;
+import me.zipestudio.talkingheads.config.TalkingHeadsConfig;
 import me.zipestudio.talkingheads.utils.talkingheads.AudioUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -19,59 +19,79 @@ import java.util.UUID;
 *///?}
 public class SimpleVoiceAddon implements VoicechatPlugin {
 
-    @Getter
-    private static VoicechatApi voicechatApi;
+	private static final String MICROPHONE_KEY = "microphone";
 
-    @Override
-    public String getPluginId() {
-        return "vc-addon-" + THServer.MOD_ID;
-    }
+	@Getter
+	private static VoicechatApi voicechatApi;
 
-    @Override
-    public void initialize(VoicechatApi api) {
-        voicechatApi = api;
-    }
+	@Nullable
+	private static VoicechatClientApi clientApi;
 
-    @Override
-    public void registerEvents(EventRegistration registration) {
-        registration.registerEvent(ClientReceiveSoundEvent.EntitySound.class, this::onAnotherPlayerSoundEvent);
-        registration.registerEvent(ClientReceiveSoundEvent.StaticSound.class, this::onAnotherPlayerSoundEvent);
-        registration.registerEvent(ClientReceiveSoundEvent.LocationalSound.class, this::onAnotherPlayerSoundEvent);
-        registration.registerEvent(ClientSoundEvent.class, this::onClientPlayerSoundEvent);
-    }
+	@Override
+	public String getPluginId() {
+		return "vc-addon-" + TalkingHeads.MOD_ID;
+	}
 
-    public void onAnotherPlayerSoundEvent(ClientReceiveSoundEvent event) {
+	@Override
+	public void initialize(VoicechatApi api) {
+		voicechatApi = api;
+		if (api instanceof VoicechatClientApi client) {
+			clientApi = client;
+		}
+	}
 
-        LeafyConfig leafyConfig = THClient.getLeafyConfig();
-        if (!leafyConfig.isEnableMod() || !leafyConfig.isUseSimpleVoiceChat()) {
-            return;
-        }
+	@Nullable
+	public static String inputDeviceName() {
+		if (clientApi == null) {
+			return null;
+		}
 
-        VoicechatClientApi voicechat = event.getVoicechat();
-        if (voicechat.getVolumeConfig().getVolume(event.getId()) <= 0.0D) {
-            return;
-        }
+		return clientApi.getClientConfig().getString(MICROPHONE_KEY, null);
+	}
 
-        UUID sourceUuid = event.getId();
-        double audioLevel = AudioUtils.calculateAudioLevel(event.getRawAudio());
+	@Override
+	public void registerEvents(EventRegistration registration) {
+		registration.registerEvent(ClientReceiveSoundEvent.EntitySound.class, this::onAnotherPlayerSoundEvent);
+		registration.registerEvent(ClientReceiveSoundEvent.StaticSound.class, this::onAnotherPlayerSoundEvent);
+		registration.registerEvent(ClientReceiveSoundEvent.LocationalSound.class, this::onAnotherPlayerSoundEvent);
+		registration.registerEvent(ClientSoundEvent.class, this::onClientPlayerSoundEvent);
+		registration.registerEvent(ClientVoicechatInitializationEvent.class, event -> clientApi = event.getVoicechat());
+	}
 
-        AudioUtils.applyHeadVolume(sourceUuid, audioLevel);
-    }
+	public void onAnotherPlayerSoundEvent(ClientReceiveSoundEvent event) {
 
-    public void onClientPlayerSoundEvent(ClientSoundEvent event) {
+		TalkingHeadsConfig config = TalkingHeadsClient.getConfig();
+		if (!config.isEnableMod() || !config.isUseSimpleVoiceChat()) {
+			return;
+		}
 
-        LeafyConfig leafyConfig = THClient.getLeafyConfig();
-        if (!leafyConfig.isEnableMod() || !leafyConfig.isUseSimpleVoiceChat()) {
-            return;
-        }
+		VoicechatClientApi voicechat = event.getVoicechat();
+		if (voicechat.getVolumeConfig().getVolume(event.getId()) <= 0.0D) {
+			return;
+		}
 
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) return;
+		UUID sourceUuid = event.getId();
+		double audioLevel = AudioUtils.calculateAudioLevel(event.getRawAudio());
 
-        UUID sourceUuid = player.getUUID();
-        double audioLevel = AudioUtils.calculateAudioLevel(event.getRawAudio());
+		AudioUtils.applyHeadVolume(sourceUuid, audioLevel);
+	}
 
-        AudioUtils.applyHeadVolume(sourceUuid, audioLevel);
-    }
+	public void onClientPlayerSoundEvent(ClientSoundEvent event) {
+
+		TalkingHeadsConfig config = TalkingHeadsClient.getConfig();
+		if (!config.isEnableMod() || !config.isUseSimpleVoiceChat()) {
+			return;
+		}
+
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null) {
+			return;
+		}
+
+		UUID sourceUuid = player.getUUID();
+		double audioLevel = AudioUtils.calculateAudioLevel(event.getRawAudio());
+
+		AudioUtils.applyHeadVolume(sourceUuid, audioLevel);
+	}
 
 }

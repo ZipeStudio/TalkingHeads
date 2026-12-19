@@ -1,13 +1,12 @@
 package me.zipestudio.talkingheads.client;
 
-//? if !(neoforge && <1.21) {
 import lombok.Getter;
-import me.zipestudio.talkingheads.THClient;
-import me.zipestudio.talkingheads.THServer;
-import me.zipestudio.talkingheads.config.LeafyConfig;
+import me.zipestudio.talkingheads.TalkingHeads;
+import me.zipestudio.talkingheads.config.TalkingHeadsConfig;
 import me.zipestudio.talkingheads.utils.talkingheads.AudioUtils;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import su.plo.voice.api.addon.AddonInitializer;
 import su.plo.voice.api.addon.InjectPlasmoVoice;
 import su.plo.voice.api.addon.annotation.Addon;
@@ -24,73 +23,88 @@ import su.plo.voice.proto.packets.udp.clientbound.SelfAudioInfoPacket;
 import java.util.*;
 
 @Addon(
-        id = "pv-addon-" + THServer.MOD_ID,
-        name = THServer.MOD_NAME,
-        version = THServer.MOD_VERSION,
-        authors = {THServer.MOD_AUTHORS}
+		id = "pv-addon-" + TalkingHeads.MOD_ID,
+		name = TalkingHeads.MOD_NAME,
+		version = TalkingHeads.MOD_VERSION,
+		authors = {TalkingHeads.MOD_AUTHORS}
 )
 public class PlasmoVoiceAddon implements AddonInitializer {
 
-    @InjectPlasmoVoice
-    @Getter
-    private static PlasmoVoiceClient voiceClient;
+	@InjectPlasmoVoice
+	@Getter
+	private static PlasmoVoiceClient voiceClient;
 
-    private double lastClientAudioLevel;
+	private double lastClientAudioLevel;
 
-    @Override
-    public void onAddonInitialize() {
-        System.out.println("pv-addon-" + THServer.MOD_ID + " initialized");
-    }
+	@Override
+	public void onAddonInitialize() {
+		System.out.println("pv-addon-" + TalkingHeads.MOD_ID + " initialized");
+	}
 
-    @Override
-    public void onAddonShutdown() {
-        System.out.println("pv-addon-" + THServer.MOD_ID + " Addon shut down");
-    }
+	@Nullable
+	public static String inputDeviceName() {
+		if (voiceClient == null) {
+			return null;
+		}
 
-    @EventSubscribe
-    public void onSourceWrite(@NotNull AudioSourceWriteEvent event) {
+		return voiceClient.getConfig().getVoice().getInputDevice().value();
+	}
 
-        LeafyConfig leafyConfig = THClient.getLeafyConfig();
+	@Override
+	public void onAddonShutdown() {
+		System.out.println("pv-addon-" + TalkingHeads.MOD_ID + " Addon shut down");
+	}
 
-        if (!leafyConfig.isEnableMod() || !leafyConfig.isUsePlasmoVoice()) {
-            return;
-        }
+	@EventSubscribe
+	public void onSourceWrite(@NotNull AudioSourceWriteEvent event) {
 
-        ClientAudioSource<?> source = event.getSource();
-        var sourceInfo = source.getSourceInfo();
-        if (!(sourceInfo instanceof PlayerSourceInfo playerSourceInfo)) return;
+		TalkingHeadsConfig config = TalkingHeadsClient.getConfig();
 
-        VoicePlayerInfo playerInfo = playerSourceInfo.getPlayerInfo();
-        double audioLevel = AudioUtils.calculateAudioLevel(event.getSamples());
-        AudioUtils.applyHeadVolume(playerInfo.getPlayerId(), audioLevel);
-    }
+		if (!config.isEnableMod() || !config.isUsePlasmoVoice()) {
+			return;
+		}
 
-    @EventSubscribe
-    public void onSelfAudioPacket(@NotNull UdpClientPacketReceivedEvent event) {
+		ClientAudioSource<?> source = event.getSource();
+		var sourceInfo = source.getSourceInfo();
+		if (!(sourceInfo instanceof PlayerSourceInfo playerSourceInfo)) {
+			return;
+		}
 
-        LeafyConfig leafyConfig = THClient.getLeafyConfig();
-        if (!leafyConfig.isEnableMod() || !leafyConfig.isUsePlasmoVoice()) return;
+		VoicePlayerInfo playerInfo = playerSourceInfo.getPlayerInfo();
+		double audioLevel = AudioUtils.calculateAudioLevel(event.getSamples());
+		AudioUtils.applyHeadVolume(playerInfo.getPlayerId(), audioLevel);
+	}
 
-        if (!(event.getPacket() instanceof SelfAudioInfoPacket)) return;
+	@EventSubscribe
+	public void onSelfAudioPacket(@NotNull UdpClientPacketReceivedEvent event) {
 
-        var player = Minecraft.getInstance().player;
-        if (player == null) return;
+		TalkingHeadsConfig config = TalkingHeadsClient.getConfig();
+		if (!config.isEnableMod() || !config.isUsePlasmoVoice()) {
+			return;
+		}
 
-        UUID uuid = player.getUUID();
-        AudioUtils.applyHeadVolume(uuid, lastClientAudioLevel);
-    }
+		if (!(event.getPacket() instanceof SelfAudioInfoPacket)) {
+			return;
+		}
 
-    @EventSubscribe
-    public void onAudioCapture(@NotNull AudioCaptureProcessedEvent event) {
+		var player = Minecraft.getInstance().player;
+		if (player == null) {
+			return;
+		}
 
-        LeafyConfig leafyConfig = THClient.getLeafyConfig();
-        if (!leafyConfig.isEnableMod() || !leafyConfig.isUsePlasmoVoice()) {
-            return;
-        }
+		UUID uuid = player.getUUID();
+		AudioUtils.applyHeadVolume(uuid, lastClientAudioLevel);
+	}
 
-        this.lastClientAudioLevel = AudioUtils.calculateAudioLevel(event.getProcessed().getMono());
-    }
+	@EventSubscribe
+	public void onAudioCapture(@NotNull AudioCaptureProcessedEvent event) {
+
+		TalkingHeadsConfig config = TalkingHeadsClient.getConfig();
+		if (!config.isEnableMod() || !config.isUsePlasmoVoice()) {
+			return;
+		}
+
+		this.lastClientAudioLevel = AudioUtils.calculateAudioLevel(event.getProcessed().getMono());
+	}
 
 }
-
-//?}

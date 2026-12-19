@@ -1,6 +1,6 @@
 package me.zipestudio.talkingheads.mixin;
 
-import me.zipestudio.talkingheads.client.THManager;
+import me.zipestudio.talkingheads.client.TalkingHeadsManager;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 
@@ -31,11 +31,9 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 /*import net.minecraft.client.renderer.state.CameraRenderState;
 *///?}
 
-//?} else if >=1.21.2 {
-/*import net.minecraft.client.renderer.entity.state.PlayerRenderState;
-*///?}
+//?}
 
-//? if >=1.21.2 {
+//? if >=1.21.9 {
 import me.zipestudio.talkingheads.utils.talkingheads.interfaces.PlayerRenderStateWithParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -44,86 +42,70 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
 
-    @Shadow
-    public abstract EntityModel<?> getModel();
+	@Shadow
+	public abstract EntityModel<?> getModel();
 
-    //? if >=26.1 {
-    @Inject(
-            method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
-            at = @At("HEAD")
-    )
-    private void onRender(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo ci) {
+	//? if >=26.1 {
+	@Inject(
+			method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+			at = @At("HEAD")
+	)
+	private void onRender(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo ci) {
 
-        if (!(state instanceof PlayerRenderStateWithParent playerState)) {
-            return;
-        }
+		if (!(state instanceof PlayerRenderStateWithParent playerState)) {
+			return;
+		}
 
-        Player player = playerState.talkingheads$getEntity();
-        if (player == null) return;
+		Player player = playerState.talkingheads$getEntity();
+		if (player == null) {
+			return;
+		}
 
-        if (!(state instanceof AvatarRenderState avatarRenderState)) {
-            return;
-        }
+		if (!(state instanceof AvatarRenderState avatarRenderState)) {
+			return;
+		}
 
-        THManager.renderHead(player.getUUID(), avatarRenderState);
-    }
-    //?} elif >=1.21.9 {
-    /*@Inject(
-            method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
-            at = @At("HEAD")
-    )
-    private void onRender(LivingEntityRenderState state, PoseStack matrixStack, SubmitNodeCollector orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
+		TalkingHeadsManager.renderHead(player.getUUID(), avatarRenderState);
+	}
+	//?} elif >=1.21.9 {
+	/*@Inject(
+			method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+			at = @At("HEAD")
+	)
+	private void onRender(LivingEntityRenderState state, PoseStack matrixStack, SubmitNodeCollector orderedRenderCommandQueue, CameraRenderState cameraRenderState, CallbackInfo ci) {
 
-        if (!(state instanceof PlayerRenderStateWithParent playerState)) {
-            return;
-        }
+		if (!(state instanceof PlayerRenderStateWithParent playerState)) {
+			return;
+		}
 
-        Player player = playerState.talkingheads$getEntity();
-        if (player == null) return;
+		Player player = playerState.talkingheads$getEntity();
+		if (player == null) {
+			return;
+		}
 
-        if (!(state instanceof AvatarRenderState avatarRenderState)) {
-            return;
-        }
+		if (!(state instanceof AvatarRenderState avatarRenderState)) {
+			return;
+		}
 
-        THManager.renderHead(player.getUUID(), avatarRenderState);
-    }
-    *///?} else if >=1.21.2 {
-    /*@Inject(
-            at = @At("HEAD"),
-            method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
-    )
-    private void onRender(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, CallbackInfo ci) {
+		TalkingHeadsManager.renderHead(player.getUUID(), avatarRenderState);
+	}
+	*///?} else {
+	/*@Inject(
+			at = @At("HEAD"),
+			method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
+	)
+	private void onRender(LivingEntity livingEntity, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, CallbackInfo ci) {
 
-        if (!(state instanceof PlayerRenderStateWithParent playerState)) {
-            return;
-        }
+		if (!(livingEntity instanceof Player player)) {
+			return;
+		}
 
-        Player player = playerState.talkingheads$getEntity();
-        if (player == null) return;
+		UUID uuid = player.getUUID();
+		if (!(this.getModel() instanceof PlayerModel<?> model)) {
+			return;
+		}
 
-        if (!(state instanceof PlayerRenderState avatarRenderState)) {
-            return;
-        }
-
-        THManager.renderHead(player.getUUID(), avatarRenderState);
-    }
-    *///?} else {
-    /*@Inject(
-            at = @At("HEAD"),
-            method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
-    )
-    private void onRender(LivingEntity livingEntity, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, CallbackInfo ci) {
-
-        if (!(livingEntity instanceof Player player)) {
-            return;
-        }
-
-        UUID uuid = player.getUUID();
-        if (!(this.getModel() instanceof PlayerModel<?> model)) {
-            return;
-        }
-
-        THManager.renderHead(uuid, model);
-    }
-    *///?}
+		TalkingHeadsManager.renderHead(uuid, model);
+	}
+	*///?}
 }

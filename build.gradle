@@ -5,8 +5,7 @@ plugins {
 }
 
 mossyDependencies {
-
-	minecraft = stonecutter.current.version.toString()
+	minecraft = stonecutter.current.project.substring(stonecutter.current.project.indexOf("-") + 1)
 	lombok = prop("base.lombok_version")
 
 	fabricApi = prop("build.fabric_api")
@@ -18,12 +17,20 @@ mossyDependencies {
 	parchment = prop("build.parchment")
 
 	additional {
-		//override("modCompileOnly", "yacl")
-		disable("plasmo-voice")
+		// TIP: Don't use modImplementation, use mossyImplementation and etc.
+//		disable("plasmo-voice")
 		disable("simple-voice-chat")
 	}
-
 }
+
+String plasmoVoiceRaw = prop("dep.plasmo-voice")
+boolean plasmoVoiceSnapshot = plasmoVoiceRaw.contains("SNAPSHOT")
+String plasmoVoiceVersion = plasmoVoiceRaw == "unknown" ? "unknown" : MossyUtils.substringSinceLast(plasmoVoiceRaw.replace("-SNAPSHOT", ""), "-")
+
+String simpleVoiceChatRaw = prop("dep.simple-voice-chat")
+String simpleVoiceChatVersion = simpleVoiceChatRaw.contains("+")
+		? MossyUtils.substringBefore(MossyUtils.substringSince(simpleVoiceChatRaw, "-"), "+")
+		: MossyUtils.substringSinceLast(simpleVoiceChatRaw, "-")
 
 repositories {
 
@@ -49,24 +56,27 @@ repositories {
 
 dependencies {
 
-	if (prop("dep.plasmo-voice") != "unknown") {
-		if (prop("dep.plasmo-voice").contains("SNAPSHOT")) {
-			implementation("su.plo.voice.api:client:${MossyUtils.substringSinceLast(prop("dep.plasmo-voice"), "-") + "-SNAPSHOT"}")
-		} else {
-			implementation("su.plo.voice.api:client:${MossyUtils.substringSinceLast(prop("dep.plasmo-voice"), "-")}")
-		}
+	if (plasmoVoiceVersion != "unknown") {
+		implementation("su.plo.voice.api:client:${plasmoVoiceSnapshot ? plasmoVoiceVersion + "-SNAPSHOT" : plasmoVoiceVersion}")
 	}
 
-	if (prop("dep.simple-voice-chat").contains("+")) {
-		implementation("de.maxhenkel.voicechat:voicechat-api:${MossyUtils.substringBefore(MossyUtils.substringSince(prop("dep.simple-voice-chat"), "-"), "+")}")
-	} else {
-		implementation("de.maxhenkel.voicechat:voicechat-api:${MossyUtils.substringSinceLast(prop("dep.simple-voice-chat"), "-")}")
-	}
+	implementation("de.maxhenkel.voicechat:voicechat-api:${simpleVoiceChatVersion}")
 
 }
 
+stonecutter {
+	replacements.string(current.parsed >= "26.1") {
+		replace("GuiGraphics", "GuiGraphicsExtractor")
+	}
+	replacements.string(current.parsed >= "26.4") {
+		replace("Mth.clamp(", "Math.clamp(")
+	}
+}
+
 mossyResources {
-	//	expandFiles = ["file pattern"]
+	//expandFiles = ["file pattern"]
+	customProperty("plasmo_voice", plasmoVoiceVersion)
+	customProperty("simple_voice_chat", simpleVoiceChatVersion)
 }
 
 String prop(String key) {

@@ -1,41 +1,50 @@
 package me.zipestudio.talkingheads.utils.talkingheads;
 
-import me.zipestudio.talkingheads.client.THManager;
+import me.zipestudio.talkingheads.client.TalkingHeadsManager;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 public class AudioUtils {
 
-    private static final Map<UUID, THPlayerProfile> ACTIVE_PLAYERS_MAP = THManager.PLAYERS_MAP;
+	public static final double SILENCE = -127D;
+	public static final double TALKING_THRESHOLD = -40D;
+	public static final double MAX_VOLUME = 0.8D;
 
-    public static double calculateAudioLevel(short[] samples) {
+	private static final Map<UUID, PlayerVoiceProfile> ACTIVE_PLAYERS_MAP = TalkingHeadsManager.PLAYERS_MAP;
 
-        if (samples == null || samples.length == 0) {
-            return -127D;
-        }
+	public static double calculateAudioLevel(short[] samples) {
 
-        double sum = 0D;
-        for (short sample : samples) {
-            double normalized = sample / (double) Short.MAX_VALUE;
-            sum += normalized * normalized;
-        }
+		if (samples == null || samples.length == 0) {
+			return SILENCE;
+		}
 
-        double rms = Math.sqrt(sum / samples.length);
-        return (rms > 0D) ? Math.max(20D * Math.log10(rms), -127D) : -127D;
-    }
+		double sum = 0D;
+		for (short sample : samples) {
+			double normalized = sample / (double) Short.MAX_VALUE;
+			sum += normalized * normalized;
+		}
 
-    public static void applyHeadVolume(UUID playerUuid, double audioLevel) {
+		double rms = Math.sqrt(sum / samples.length);
+		return (rms > 0D) ? Math.max(20D * Math.log10(rms), SILENCE) : SILENCE;
+	}
 
-        double TALKING_THRESHOLD = -40D;
-        if (audioLevel <= TALKING_THRESHOLD) {
-            ACTIVE_PLAYERS_MAP.remove(playerUuid);
-            return;
-        }
+	public static void applyHeadVolume(UUID playerUuid, double audioLevel) {
 
-        double voiceVolume = 0.8D * (1D - (Math.abs(audioLevel) / 60D));
-        ACTIVE_PLAYERS_MAP.put(playerUuid, new THPlayerProfile(playerUuid, (float) voiceVolume));
-    }
+		if (!isTalking(audioLevel)) {
+			PlayerVoiceProfile profile = ACTIVE_PLAYERS_MAP.get(playerUuid);
+			if (profile != null) {
+				profile.hear(0D);
+			}
+			return;
+		}
+
+		double voiceVolume = MAX_VOLUME * (1D - (Math.abs(audioLevel) / 60D));
+		ACTIVE_PLAYERS_MAP.computeIfAbsent(playerUuid, PlayerVoiceProfile::new).hear(voiceVolume);
+	}
+
+	public static boolean isTalking(double audioLevel) {
+		return audioLevel > TALKING_THRESHOLD;
+	}
 
 }

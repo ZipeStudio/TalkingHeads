@@ -56,7 +56,7 @@ public class ConfigUtils {
 			return ConfigUtils.create(codec, location, logger);
 		}
 		try (FileReader reader = new FileReader(location, StandardCharsets.UTF_8)) {
-			return codec.decode(JsonOps.INSTANCE, /*? <=1.17.1 {*//*new JsonParser().parse(reader)*//*?} else {*/JsonParser.parseReader(reader)/*?}*/)/*? if >=1.20.5 {*/.getOrThrow()/*?} else {*//*.getOrThrow(false, logger::error)*//*?}*/.getFirst();
+			return codec.decode(JsonOps.INSTANCE, JsonParser.parseReader(reader))/*? if >=1.20.5 {*/.getOrThrow()/*?} else {*//*.getOrThrow(false, logger::error)*//*?}*/.getFirst();
 		} catch (Exception e) {
 			logger.error("Failed to read config", e);
 			createBackup(location, logger);

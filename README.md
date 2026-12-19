@@ -36,10 +36,21 @@
 
 !["Description" Title](https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/ZSdescription.png?raw=true)
 
-**Talking Heads** — A Client-side addon, that scales player heads when they're talking.<br>
+**Talking Heads** — A Client-side addon, that animates player heads while they're talking.<br>
 Fully compatible with **Plasmo Voice** and **Simple Voice Chat**, and can be used with both at the same time!
 
-<img src="https://github.com/ZipeStudio/TalkingHeads/blob/master/assets/showcase.gif?raw=true" width="100%" alt="banner">
+### Showcase
+[^player]: player
+
+<img src="https://github.com/ZipeStudio/TalkingHeads/blob/master/assets/showcase.gif?raw=true" width="100%" alt="showcase">
+
+[^player-end]: player
+<b></b></iframe>
+
+### In-game editor
+Pick an animation, tune it, and see the result right away on the preview.
+
+<img src="https://github.com/ZipeStudio/TalkingHeads/blob/master/assets/ingame_editor.gif?raw=true" width="100%" alt="ingame_editor">
 
 !["Compatibility" Title](https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/ZScompatible.png?raw=true)
 

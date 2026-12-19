@@ -9,7 +9,7 @@
 
     "CustomHeadLayerMixin",
     "LivingEntityRendererMixin",
-    //? if >=1.21.2 {
+    //? if >=1.21.9 {
     "state.AvatarRendererMixin",
     "state.AvatarRenderStateMixin",
     "PlayerModelMixin",

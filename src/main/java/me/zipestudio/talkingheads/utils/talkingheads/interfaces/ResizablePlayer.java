@@ -1,21 +1,11 @@
 package me.zipestudio.talkingheads.utils.talkingheads.interfaces;
 
+import me.zipestudio.talkingheads.utils.talkingheads.HeadTransform;
+
 public interface ResizablePlayer {
 
-    void talkingHeads$setSize(double sizeX, double sizeY, double sizeZ);
+	void talkingHeads$setTransform(HeadTransform transform);
 
-    double talkingHeads$getSizeX();
-
-    double talkingHeads$getSizeY();
-
-    double talkingHeads$getSizeZ();
-
-    boolean talkingHeads$isDefaults();
-
-    void talkingHeads$setDefaultsSize();
-
-    default double talkingHeads$getDefaultSize() {
-        return 1.0;
-    }
+	HeadTransform talkingHeads$getTransform();
 
 }

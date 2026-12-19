@@ -30,22 +30,15 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
-modId = "yet_another_config_lib_v3"
-type = "optional"
-versionRange = "[${yacl},)"
-ordering = "AFTER"
-side = "CLIENT"
-
-[[dependencies.${mod_id}]]
 modId = "voicechat_api"
 type = "optional"
-versionRange = "[2.6.20,)"
+versionRange = "[${simple_voice_chat},)"
 ordering = "AFTER"
 side = "CLIENT"
 
 [[dependencies.${mod_id}]]
 modId = "plasmovoice"
 type = "optional"
-versionRange = "[2.1.17,)"
+versionRange = "[${plasmo_voice},)"
 ordering = "AFTER"
 side = "CLIENT"

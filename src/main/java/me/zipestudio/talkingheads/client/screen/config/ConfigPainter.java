@@ -1,18 +1,27 @@
 package me.zipestudio.talkingheads.client.screen.config;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
+
+//? if >=1.21.9 {
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//?} else {
+/*import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+*///?}
 
 public class ConfigPainter {
 
@@ -27,7 +36,11 @@ public class ConfigPainter {
 	private static final int MIN_THUMB = 10;
 	private static final int COLOR_SCROLL_TRACK = 0x40000000;
 
-	private final Minecraft minecraft;
+	//? if <1.21.9 {
+	/*private static final float PLAYER_SCALE = 0.9375F;
+	private static final float MODEL_OFFSET = -1.501F;
+	*///?}
+
 	private final Font font;
 	private final List<Box> panels = new ArrayList<>();
 	private final List<Box> rules = new ArrayList<>();
@@ -37,8 +50,7 @@ public class ConfigPainter {
 	private int clipBottom = Integer.MAX_VALUE;
 	private GuiGraphicsExtractor graphics;
 
-	public ConfigPainter(Minecraft minecraft, Font font) {
-		this.minecraft = minecraft;
+	public ConfigPainter(Font font) {
 		this.font = font;
 	}
 
@@ -170,54 +182,58 @@ public class ConfigPainter {
 		*///?}
 	}
 
-	public void line(FormattedCharSequence line, int x, int y, int color) {
+	//? if >=1.21.9 {
+	public void player(AvatarRenderState state, float scale, Vector3f translate, Quaternionf pose, Quaternionf camera,
+			int left, int top, int right, int bottom) {
 		//? if >=26.1 {
-		graphics.text(font, line, x, y, color, true);
+		graphics.entity(state, scale, translate, pose, camera, left, top, right, bottom);
 		//?} else {
-		/*graphics.drawString(font, line, x, y, color, true);
+		/*graphics.submitEntityRenderState(state, scale, translate, pose, camera, left, top, right, bottom);
 		*///?}
 	}
+	//?} else {
+	/*public void player(PlayerModel<?> model, PreviewSkin skin, boolean showCape, float yaw, float scale, Vector3f translate, Quaternionf pose,
+			int left, int top, int right, int bottom) {
 
-	public void centeredWrapped(Component label, int left, int right, int y, int color) {
-		int lineY = y;
-		for (FormattedCharSequence part : font.split(label, Math.max(20, right - left))) {
-			line(part, (left + right) / 2 - font.width(part) / 2, lineY, color);
-			lineY += font.lineHeight + 1;
-		}
-	}
-
-	//? if >=26.1 {
-	public void entity(LivingEntity entity, float partialTick, float scale, Vector3f translate,
-			Quaternionf pose, Quaternionf camera, int left, int top, int right, int bottom) {
-		net.minecraft.client.renderer.entity.state.EntityRenderState state =
-				minecraft.getEntityRenderDispatcher().extractEntity(entity, partialTick);
-		graphics.entity(state, scale, translate, pose, camera, left, top, right, bottom);
-	}
-	//?} else if >=1.21.9 {
-	/*public void entity(LivingEntity entity, float partialTick, float scale, Vector3f translate,
-			Quaternionf pose, Quaternionf camera, int left, int top, int right, int bottom) {
-		net.minecraft.client.renderer.entity.state.EntityRenderState state =
-				minecraft.getEntityRenderDispatcher().extractEntity(entity, partialTick);
-		state.lightCoords = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
-		graphics.submitEntityRenderState(state, scale, translate, pose, camera, left, top, right, bottom);
-	}
-	*///?} else {
-	/*public void entity(LivingEntity entity, float partialTick, float scale, Vector3f translate,
-			Quaternionf pose, Quaternionf camera, int left, int top, int right, int bottom) {
-		graphics.pose().pushPose();
-		graphics.pose().translate(0.0F, 0.0F, scale);
-		graphics.enableScissor(left, top, right, bottom);
-		int centerX = (left + right) / 2;
-		int centerY = (top + bottom) / 2;
+		PoseStack poseStack = graphics.pose();
+		poseStack.pushPose();
+		poseStack.translate((left + right) / 2.0F, (top + bottom) / 2.0F, scale + 50.0F);
 		//? if >=1.21 {
-		InventoryScreen.renderEntityInInventory(graphics, centerX, centerY, (int) scale,
-				translate, pose, camera, entity);
+		poseStack.scale(scale, scale, -scale);
 		//?} else {
-		/^InventoryScreen.renderEntityInInventory(graphics, centerX,
-				centerY + Math.round(translate.y() * scale), (int) scale, pose, camera, entity);
+		/^poseStack.mulPoseMatrix(new org.joml.Matrix4f().scaling(scale, scale, -scale));
 		^///?}
+		poseStack.translate(translate.x(), translate.y(), translate.z());
+		poseStack.mulPose(pose);
+
+		poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+		poseStack.scale(-1.0F, -1.0F, 1.0F);
+		poseStack.scale(PLAYER_SCALE, PLAYER_SCALE, PLAYER_SCALE);
+		poseStack.translate(0.0F, MODEL_OFFSET, 0.0F);
+
+		graphics.enableScissor(left, top, right, bottom);
+		Lighting.setupForEntityInInventory();
+
+		VertexConsumer body = graphics.bufferSource().getBuffer(RenderType.entityTranslucent(skin.texture()));
+		//? if >=1.21 {
+		model.renderToBuffer(poseStack, body, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+		//?} else {
+		/^model.renderToBuffer(poseStack, body, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+		^///?}
+
+		if (showCape && skin.cape() != null) {
+			poseStack.translate(0.0F, 0.0F, 0.125F);
+			poseStack.mulPose(Axis.XP.rotationDegrees(6.0F));
+			poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+
+			VertexConsumer cape = graphics.bufferSource().getBuffer(RenderType.entitySolid(skin.cape()));
+			model.renderCloak(poseStack, cape, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+		}
+
+		graphics.flush();
+		Lighting.setupFor3DItems();
 		graphics.disableScissor();
-		graphics.pose().popPose();
+		poseStack.popPose();
 	}
 	*///?}
 

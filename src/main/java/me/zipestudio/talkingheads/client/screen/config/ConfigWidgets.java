@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 
 import java.time.Duration;
@@ -74,7 +75,7 @@ public class ConfigWidgets {
 	}
 
 	public void iconButton(Slot slot, String icon, Supplier<Component> label, Component description,
-			Supplier<IconState> state, Runnable action) {
+			Supplier<IconState> state, Runnable action, Runnable reset) {
 		Button widget = Button.builder(Component.empty(), ignored -> {
 					action.run();
 					refreshIconTooltips();
@@ -83,7 +84,7 @@ public class ConfigWidgets {
 				.createNarration(ignored -> label.get().copy())
 				.build();
 
-		IconButton button = new IconButton(widget, TalkingHeads.id("textures/gui/icon/" + icon + ".png"), label, description, state);
+		IconButton button = new IconButton(widget, TalkingHeads.id("textures/gui/icon/" + icon + ".png"), label, description, state, reset);
 		button.refreshTooltip();
 		sink.accept(widget);
 		iconButtons.add(button);
@@ -170,9 +171,13 @@ public class ConfigWidgets {
 	}
 
 	private void register(AbstractWidget widget, ConfigOption option, BooleanSupplier relevant, Runnable refreshLabel) {
-		tip(widget, option.tooltip().append("\n\n").append(TalkingHeads.text("config.hint.reset").withStyle(ChatFormatting.DARK_GRAY)));
+		tip(widget, withResetHint(option.tooltip()));
 		sink.accept(widget);
 		entries.add(new Entry(widget, option, relevant, refreshLabel));
+	}
+
+	public static Component withResetHint(MutableComponent text) {
+		return text.append("\n\n").append(TalkingHeads.text("config.hint.reset").withStyle(ChatFormatting.DARK_GRAY));
 	}
 
 	public Component toggleLabel(Toggle option) {
@@ -212,6 +217,16 @@ public class ConfigWidgets {
 	}
 
 	public boolean resetHovered(double mouseX, double mouseY) {
+		for (IconButton button : iconButtons) {
+			if (!button.widget().isMouseOver(mouseX, mouseY)) {
+				continue;
+			}
+
+			button.reset().run();
+			refreshIconTooltips();
+			return true;
+		}
+
 		for (Entry entry : entries) {
 			AbstractWidget widget = entry.widget();
 			if (!isVisible(widget) || !widget.active || !widget.isMouseOver(mouseX, mouseY)) {
@@ -262,10 +277,10 @@ public class ConfigWidgets {
 	}
 
 	private record IconButton(Button widget, Identifier icon, Supplier<Component> label, Component description,
-			Supplier<IconState> state) {
+			Supplier<IconState> state, Runnable reset) {
 
 		private void refreshTooltip() {
-			tip(widget, label.get().copy().append("\n").append(description.copy().withStyle(ChatFormatting.GRAY)));
+			tip(widget, withResetHint(label.get().copy().append("\n").append(description.copy().withStyle(ChatFormatting.GRAY))));
 		}
 
 	}

@@ -1,24 +1,28 @@
 package me.zipestudio.talkingheads.client.screen.config;
 
-import com.mojang.authlib.GameProfile;
 import me.zipestudio.talkingheads.TalkingHeads;
+import me.zipestudio.talkingheads.client.TalkingHeadsManager;
 import me.zipestudio.talkingheads.utils.EnumWithText;
 import me.zipestudio.talkingheads.utils.talkingheads.AudioUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelPart;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.UUID;
+
+//? if >=1.21.9 {
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//?} else {
+/*import net.minecraft.client.model.AnimationUtils;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.player.AbstractClientPlayer;
+*///?}
 
 public class PlayerPreview {
 
@@ -30,15 +34,11 @@ public class PlayerPreview {
 	private static final float FOCUS_HEIGHT = 1.55F;
 	private static final float SHOWN_HEIGHT = 1.1F;
 	private static final float SHOWN_WIDTH = 1.1F;
-	private static final long MS_PER_TICK = 50L;
+	private static final float MS_PER_TICK = 50.0F;
 	private static final double SHOWCASE_LEVEL = -10D;
 	private static final UUID PREVIEW_UUID = UUID.nameUUIDFromBytes("talkingheads:preview".getBytes(StandardCharsets.UTF_8));
-	private static final Identifier MASCOT_SKIN = TalkingHeads.id("textures/skin/mascot.png");
 
 	private static Subject subject = Subject.YOU;
-
-	@Nullable
-	private static RemotePlayer dummy;
 
 	private final Minecraft minecraft;
 	private final MicrophoneMonitor microphone = new MicrophoneMonitor();
@@ -49,6 +49,11 @@ public class PlayerPreview {
 	private float pitch;
 	private float zoom = 1.0F;
 	private boolean simulating;
+
+	//? if <1.21.9 {
+	/*private PlayerModel<AbstractClientPlayer> model;
+	private boolean slimModel;
+	*///?}
 
 	public PlayerPreview(Minecraft minecraft) {
 		this.minecraft = minecraft;
@@ -73,24 +78,6 @@ public class PlayerPreview {
 
 	public void setSubject(Subject value) {
 		subject = value;
-		dummy = null;
-	}
-
-	@Nullable
-	public static Identifier customSkin(Object player) {
-		if (player != dummy || subject != Subject.MASCOT) {
-			return null;
-		}
-
-		if (Minecraft.getInstance().getResourceManager().getResource(MASCOT_SKIN).isEmpty()) {
-			return null;
-		}
-
-		return MASCOT_SKIN;
-	}
-
-	public boolean unavailable() {
-		return minecraft.level == null || minecraft.player == null;
 	}
 
 	public boolean isListening() {
@@ -111,6 +98,14 @@ public class PlayerPreview {
 		return true;
 	}
 
+	public void stopMicrophone() {
+		microphone.close();
+	}
+
+	public void stopSimulation() {
+		simulating = false;
+	}
+
 	public boolean isSimulating() {
 		return simulating;
 	}
@@ -124,10 +119,6 @@ public class PlayerPreview {
 	}
 
 	public void tick() {
-		if (unavailable()) {
-			return;
-		}
-
 		double level = AudioUtils.SILENCE;
 		if (microphone.isOpen()) {
 			level = microphone.poll();
@@ -135,20 +126,15 @@ public class PlayerPreview {
 			level = simulator.tick();
 		}
 
-		AudioUtils.applyHeadVolume(animationUuid(), level);
+		AudioUtils.applyHeadVolume(PREVIEW_UUID, level);
 	}
 
 	public void showcase() {
-		if (unavailable()) {
-			return;
-		}
-
-		AudioUtils.applyHeadVolume(animationUuid(), SHOWCASE_LEVEL);
+		AudioUtils.applyHeadVolume(PREVIEW_UUID, SHOWCASE_LEVEL);
 	}
 
 	public void close() {
 		microphone.close();
-		dummy = null;
 	}
 
 	public void resetCamera() {
@@ -166,109 +152,84 @@ public class PlayerPreview {
 		pitch = Math.clamp(pitch - (float) dragY, -PITCH_LIMIT, PITCH_LIMIT);
 	}
 
-	private static UUID animationUuid() {
-		return subject == Subject.STEVE ? PreviewCompat.steveSkinUuid() : PREVIEW_UUID;
-	}
-
-	private UUID subjectUuid() {
+	private PreviewSkin skin() {
 		return switch (subject) {
-			case YOU -> minecraft.player.getUUID();
-			case STEVE -> PreviewCompat.steveSkinUuid();
-			case MASCOT -> PREVIEW_UUID;
+			case YOU -> PreviewSkin.own(minecraft);
+			case STEVE -> PreviewSkin.STEVE;
+			case MASCOT -> PreviewSkin.MASCOT;
 		};
 	}
 
-	@Nullable
-	private RemotePlayer dummyPlayer() {
-		if (dummy != null || unavailable()) {
-			return dummy;
-		}
-
-		GameProfile profile = switch (subject) {
-			case YOU -> minecraft.player.getGameProfile();
-			case STEVE -> new GameProfile(subjectUuid(), "Steve");
-			case MASCOT -> new GameProfile(subjectUuid(), "Mascot");
-		};
-
-		dummy = new PreviewDummy(minecraft.level, profile);
-		dummy.setId(minecraft.player.getId());
-		dummy.setCustomNameVisible(false);
-		PreviewCompat.hideNameTag(dummy, minecraft.player);
-		PreviewCompat.seedCape(dummy);
-
-		return dummy;
+	private boolean isShown(PlayerModelPart part) {
+		return subject != Subject.YOU || minecraft.options.isModelPartEnabled(part);
 	}
 
 	public void render(ConfigPainter painter, int left, int top, int right, int bottom) {
 
-		RemotePlayer entity = dummyPlayer();
-		if (entity == null) {
-			return;
-		}
-
-		int boxWidth = right - left;
-		int boxHeight = bottom - top;
-		float scale = Math.min(boxHeight / SHOWN_HEIGHT, boxWidth / SHOWN_WIDTH) * zoom;
-
-		long age = System.currentTimeMillis() - bornAt;
-		entity.tickCount = (int) (age / MS_PER_TICK);
-		float partialTick = (age % MS_PER_TICK) / (float) MS_PER_TICK;
-		entity.setOnGround(true);
-
-		entity.yBodyRot = yaw;
-		entity.yBodyRotO = yaw;
-		entity.setYRot(yaw);
-		entity.setXRot(0.0F);
-		entity.yHeadRot = yaw;
-		entity.yHeadRotO = yaw;
-		entity.setOldPosAndRot();
+		float scale = Math.min((bottom - top) / SHOWN_HEIGHT, (right - left) / SHOWN_WIDTH) * zoom;
+		float age = (System.currentTimeMillis() - bornAt) / MS_PER_TICK;
 
 		Quaternionf camera = new Quaternionf().rotateX(pitch * ((float) Math.PI / 180.0F));
 		Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
 		Vector3f translate = new Vector3f(0.0F, FOCUS_HEIGHT, 0.0F);
 
-		painter.entity(entity, partialTick, scale, translate, pose, camera, left, top, right, bottom);
+		//? if >=1.21.9 {
+		painter.player(createState(age), scale, translate, pose, camera, left, top, right, bottom);
+		//?} else {
+		/*PreviewSkin skin = skin();
+		preparePlayerModel(skin.slim(), age);
+		painter.player(model, skin, isShown(PlayerModelPart.CAPE), yaw, scale, translate, pose, left, top, right, bottom);
+		*///?}
 	}
 
-	private class PreviewDummy extends RemotePlayer {
+	//? if >=1.21.9 {
+	private AvatarRenderState createState(float age) {
 
-		private PreviewDummy(ClientLevel level, GameProfile profile) {
-			super(level, profile);
-		}
+		AvatarRenderState state = new AvatarRenderState();
+		//? if >=26.2 {
+		state.entityType = net.minecraft.world.entity.EntityTypes.PLAYER;
+		//?} else {
+		/*state.entityType = net.minecraft.world.entity.EntityType.PLAYER;
+		*///?}
+		state.skin = skin().toPlayerSkin();
+		state.ageInTicks = age;
+		state.bodyRot = yaw;
 
-		@Override
-		public boolean isModelPartShown(PlayerModelPart part) {
-			if (subject != Subject.YOU) {
-				return true;
-			}
+		state.showHat = isShown(PlayerModelPart.HAT);
+		state.showJacket = isShown(PlayerModelPart.JACKET);
+		state.showLeftSleeve = isShown(PlayerModelPart.LEFT_SLEEVE);
+		state.showRightSleeve = isShown(PlayerModelPart.RIGHT_SLEEVE);
+		state.showLeftPants = isShown(PlayerModelPart.LEFT_PANTS_LEG);
+		state.showRightPants = isShown(PlayerModelPart.RIGHT_PANTS_LEG);
+		state.showCape = isShown(PlayerModelPart.CAPE);
 
-			if (minecraft.player != null) {
-				return minecraft.player.isModelPartShown(part);
-			}
-
-			return super.isModelPartShown(part);
-		}
-
-		@Override
-		public UUID getUUID() {
-			return animationUuid();
-		}
-
-		@Override
-		@Nullable
-		protected PlayerInfo getPlayerInfo() {
-			if (subject != Subject.YOU || minecraft.player == null || minecraft.getConnection() == null) {
-				return null;
-			}
-
-			return minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
-		}
-
-		@Override
-		public boolean isSpectator() {
-			return false;
-		}
-
+		TalkingHeadsManager.renderHead(PREVIEW_UUID, state);
+		return state;
 	}
+	//?} else {
+	/*private void preparePlayerModel(boolean slim, float age) {
+
+		if (model == null || slimModel != slim) {
+			model = new PlayerModel<>(minecraft.getEntityModels().bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim);
+			model.young = false;
+			slimModel = slim;
+		}
+
+		model.rightArm.resetPose();
+		model.leftArm.resetPose();
+		AnimationUtils.bobArms(model.rightArm, model.leftArm, age);
+		model.rightSleeve.copyFrom(model.rightArm);
+		model.leftSleeve.copyFrom(model.leftArm);
+
+		model.hat.visible = isShown(PlayerModelPart.HAT);
+		model.jacket.visible = isShown(PlayerModelPart.JACKET);
+		model.leftSleeve.visible = isShown(PlayerModelPart.LEFT_SLEEVE);
+		model.rightSleeve.visible = isShown(PlayerModelPart.RIGHT_SLEEVE);
+		model.leftPants.visible = isShown(PlayerModelPart.LEFT_PANTS_LEG);
+		model.rightPants.visible = isShown(PlayerModelPart.RIGHT_PANTS_LEG);
+
+		TalkingHeadsManager.renderHead(PREVIEW_UUID, model);
+	}
+	*///?}
 
 }

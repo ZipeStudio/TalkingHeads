@@ -7,6 +7,7 @@ import me.zipestudio.talkingheads.config.TalkingHeadsConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,6 +23,8 @@ public class TalkingHeadsClient {
 	public static final Set<String> AUTHOR_NAMES = Set.of(
 			"ZipeStudio"
 	);
+
+	public static final Identifier CAPE_ID = TalkingHeads.id("textures/cape/talking_heads_cape.png");
 
 	@Getter
 	private static TalkingHeadsConfig config;

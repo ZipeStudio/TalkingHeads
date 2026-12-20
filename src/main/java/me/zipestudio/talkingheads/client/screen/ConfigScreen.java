@@ -11,6 +11,7 @@ import me.zipestudio.talkingheads.client.screen.config.ConfigWidgets;
 import me.zipestudio.talkingheads.client.screen.config.ConfigWidgets.IconState;
 import me.zipestudio.talkingheads.client.screen.config.PlayerPreview;
 import me.zipestudio.talkingheads.client.screen.config.PlayerPreview.Subject;
+import me.zipestudio.talkingheads.client.screen.config.PreviewBackground;
 import me.zipestudio.talkingheads.client.screen.config.ValueSlider;
 import me.zipestudio.talkingheads.config.TalkingHeadsConfig;
 import me.zipestudio.talkingheads.config.option.HeadAnimation;
@@ -23,9 +24,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class ConfigScreen extends Screen {
 
-	private static final int COLOR_PREVIEW = 0x66000000;
 	private static final int COLOR_BORDER = 0xFF555555;
-	private static final int COLOR_HINT = 0xFF909090;
+
+	private static PreviewBackground background = PreviewBackground.DARK;
 
 	@Nullable
 	private final Screen parent;
@@ -57,7 +58,7 @@ public class ConfigScreen extends Screen {
 	@Override
 	protected void init() {
 		if (painter == null) {
-			painter = new ConfigPainter(minecraft, font);
+			painter = new ConfigPainter(font);
 		}
 
 		if (preview == null) {
@@ -141,33 +142,42 @@ public class ConfigScreen extends Screen {
 
 	private void buildFooter() {
 		ConfigLayout.Pair row = layout.footer();
-		enableButton = widgets.button(row.left(), () -> widgets.toggleLabel(ConfigOptions.ENABLE_MOD), ConfigOptions.ENABLE_MOD.tooltip(), () -> {
-			config.setEnableMod(!config.isEnableMod());
-			enableButton.setMessage(widgets.toggleLabel(ConfigOptions.ENABLE_MOD));
-		});
+		enableButton = widgets.button(row.left(), () -> widgets.toggleLabel(ConfigOptions.ENABLE_MOD), ConfigWidgets.withResetHint(ConfigOptions.ENABLE_MOD.tooltip()),
+				() -> setEnableMod(!config.isEnableMod()));
 		widgets.button(row.right(), "config.done", this::onClose);
 	}
 
-	private void buildPreviewControls() {
-		if (preview.unavailable()) {
-			return;
-		}
+	private void setEnableMod(boolean enabled) {
+		config.setEnableMod(enabled);
+		enableButton.setMessage(widgets.toggleLabel(ConfigOptions.ENABLE_MOD));
+	}
 
-		widgets.iconButton(layout.control(0), "person", this::subjectLabel, TalkingHeads.text("config.preview.subject.description"),
+	private void buildPreviewControls() {
+		widgets.iconButton(layout.control(0), "background", this::backgroundLabel, TalkingHeads.text("config.preview.background.description"),
+				() -> IconState.PLAIN, () -> background = background.next(), () -> background = PreviewBackground.DARK);
+
+		widgets.iconButton(layout.control(1), "person", this::subjectLabel, TalkingHeads.text("config.preview.subject.description"),
 				() -> IconState.PLAIN, () -> {
 					Subject[] subjects = Subject.values();
 					preview.setSubject(subjects[(PlayerPreview.subject().ordinal() + 1) % subjects.length]);
+				}, () -> preview.setSubject(Subject.YOU));
+
+		widgets.iconButton(layout.control(2), "microphone", this::microphoneLabel, TalkingHeads.text("config.preview.microphone.description"),
+				() -> microphoneFailed ? IconState.FAILED : IconState.of(preview.isListening()),
+				() -> microphoneFailed = !preview.toggleMicrophone(), () -> {
+					microphoneFailed = false;
+					preview.stopMicrophone();
 				});
 
-		widgets.iconButton(layout.control(1), "microphone", this::microphoneLabel, TalkingHeads.text("config.preview.microphone.description"),
-				() -> microphoneFailed ? IconState.FAILED : IconState.of(preview.isListening()),
-				() -> microphoneFailed = !preview.toggleMicrophone());
-
-		widgets.iconButton(layout.control(2), "play", this::simulationLabel, TalkingHeads.text("config.preview.simulate.description"),
+		widgets.iconButton(layout.control(3), "play", this::simulationLabel, TalkingHeads.text("config.preview.simulate.description"),
 				() -> IconState.of(preview.isSimulating()), () -> {
 					preview.toggleSimulation();
 					microphoneFailed = false;
-				});
+				}, preview::stopSimulation);
+	}
+
+	private Component backgroundLabel() {
+		return TalkingHeads.text("config.preview.background").append(": ").append(background.getText());
 	}
 
 	private Component subjectLabel() {
@@ -261,16 +271,10 @@ public class ConfigScreen extends Screen {
 	private void drawBackground(GuiGraphicsExtractor graphics) {
 		painter.target(graphics);
 		painter.drawBackdrops();
-		painter.fill(layout.previewLeft, layout.previewTop, layout.previewRight, layout.previewBottom, COLOR_PREVIEW);
+		background.render(painter, layout.previewLeft + 1, layout.previewTop + 1, layout.previewRight - 1, layout.previewBottom - 1);
 		painter.frame(layout.previewLeft, layout.previewTop, layout.previewRight, layout.previewBottom, COLOR_BORDER);
 
-		if (preview.unavailable()) {
-			int centerY = (layout.previewTop + layout.previewBottom) / 2 - 4;
-			painter.centeredWrapped(TalkingHeads.text("config.preview.no_world"), layout.previewLeft + ConfigLayout.FRAME_PAD,
-					layout.previewRight - ConfigLayout.FRAME_PAD, centerY, COLOR_HINT);
-		} else {
-			preview.render(painter, layout.previewLeft + 1, layout.previewTop + 1, layout.previewRight - 1, layout.previewBottom - 1);
-		}
+		preview.render(painter, layout.previewLeft + 1, layout.previewTop + 1, layout.previewRight - 1, layout.previewBottom - 1);
 	}
 
 	private void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -296,6 +300,11 @@ public class ConfigScreen extends Screen {
 		}
 
 		if (widgets.resetHovered(x, y)) {
+			return true;
+		}
+
+		if (enableButton.isMouseOver(x, y)) {
+			setEnableMod(TalkingHeadsConfig.getNewInstance().isEnableMod());
 			return true;
 		}
 

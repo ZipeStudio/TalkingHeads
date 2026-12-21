@@ -1,38 +1,24 @@
-<table style="width: 100%; border-collapse: collapse;">
-  <tr>
-    <td style="width: 124px; vertical-align: top; text-align: center;">
-      <div style="display: flex; justify-content: center; align-items: center;">
-        <img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/zipestudio.png?raw=true" title="It's me">
-      </div>
-    </td>
-    <td style="vertical-align: top;">
-      <div style="display: flex; flex-direction: column;">
-        <div style="display: flex;">
-          <a href="https://github.com/ZipeStudio/TalkingHeads">
-            <img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/github.png?raw=true" title="Github page">
-          </a>
-          <a href="https://modrinth.com/mod/TalkingHeads">
-            <img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/modrinth.png?raw=true" title="Modrinth page">
-          </a>
-          <a href="https://www.curseforge.com/minecraft/mc-mods/TalkingHeads">
-            <img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/curseforge.png?raw=true" title="CurseForge page">
-          </a>
-        </div>
-        <div style="display: flex;">
-          <a href="https://discord.com/invite/XmGF7rkkuY">
-            <img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/discord.png?raw=true" title="Discord account">
-          </a>
-          <a href="https://t.me/zipeleaf">
-            <img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/telegram.png?raw=true" title="Telegram channel">
-          </a>
-          <a href="https://www.patreon.com/cw/ZipeStudio/membership">
-            <img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/support.png?raw=true" title="Support me (thx)">
-          </a>
-        </div>
-      </div>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/ZipeStudio/TalkingHeads"
+    ><img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/github.png?raw=true"
+      width="32.1%" align="top" alt="GitHub"
+  /></a><a href="https://modrinth.com/mod/TalkingHeads"
+    ><img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/modrinth.png?raw=true"
+      width="32.1%" align="top" alt="Modrinth"
+  /></a><a href="https://www.curseforge.com/minecraft/mc-mods/TalkingHeads"
+    ><img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/curseforge.png?raw=true"
+      width="35.7%" align="top" alt="CurseForge"
+  /></a><a href="https://discord.com/invite/XmGF7rkkuY"
+    ><img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/discord.png?raw=true"
+      width="32.1%" align="top" alt="Discord"
+  /></a><a href="https://t.me/zipeleaf"
+    ><img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/telegram.png?raw=true"
+      width="32.1%" align="top" alt="Telegram"
+  /></a><a href="https://www.patreon.com/cw/ZipeStudio/membership"
+    ><img src="https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/support.png?raw=true"
+      width="35.7%" align="top" alt="Support"
+  /></a>
+</p>
 
 !["Description" Title](https://github.com/ZipeStudio/Vault/blob/main/design/mods/main/ZSdescription.png?raw=true)
 
@@ -40,12 +26,7 @@
 Fully compatible with **Plasmo Voice** and **Simple Voice Chat**, and can be used with both at the same time!
 
 ### Showcase
-[^player]: player
-
 <img src="https://github.com/ZipeStudio/TalkingHeads/blob/master/assets/showcase.gif?raw=true" width="100%" alt="showcase">
-
-[^player-end]: player
-<b></b></iframe>
 
 ### In-game editor
 Pick an animation, tune it, and see the result right away on the preview.

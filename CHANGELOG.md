@@ -1,12 +1,11 @@
-v1.2.0:
+v1.2.1:
 ### Changes
-- Ported to 26.4
-- Dropped support for 1.21.4
-- **New head animations: Squish, Nod, Bounce, Chomp and Split**
-- **New settings screen with a live preview**
-- Try animations right in the settings with your microphone or simulated speech
-- Choose the skin and background of the preview
-- The preview also works from the main menu, without joining a world
-- "Reverse interpolation" setting replaced with "Fade Time"
+- **Added GeckoLib support: its helmets now follow all head animations**
+- Added Entity Model Features support
+- Added Curios, Trinkets and Accessories support: items in the head slots now follow all head animations
+- Helmets now stay in one piece during the Split animation
 ### Fixes
-- Fixed the head shrinking faster at high FPS on 1.21.1+
+- Fixed Chomp and Split not working with Entity Model Features and custom player models
+- Fixed pumpkins, mob heads and other items worn on the head moving away from it while talking
+- Fixed some modded helmets looking broken during the Chomp animation
+- Fixed "Hide Helmet While Talking" not working with some modded helmets

@@ -6,7 +6,6 @@ import me.zipestudio.talkingheads.config.TalkingHeadsConfig;
 import me.zipestudio.talkingheads.utils.talkingheads.HeadTransform;
 import me.zipestudio.talkingheads.utils.talkingheads.interfaces.ResizablePlayer;
 import me.zipestudio.talkingheads.utils.talkingheads.PlayerVoiceProfile;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 
 import java.util.HashMap;
@@ -16,7 +15,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 //? if >=1.21.9 {
+import me.zipestudio.talkingheads.utils.talkingheads.interfaces.EdgeGuardedPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.item.ItemStack;
 //?}
 
 @Getter
@@ -83,21 +84,39 @@ public class TalkingHeadsManager {
 		return CONFIG.getAnimation().transform(profile.getPlayerVolume(), CONFIG);
 	}
 
+	public static boolean shouldHideHelmet(UUID uuid) {
+		if (!CONFIG.isHelmetHideWhileTalking()) {
+			return false;
+		}
+
+		Long lastTalk = LAST_TALK_TIME.get(uuid);
+		long delay = (long) (CONFIG.getHelmetShowDelay() * 1000);
+		return isPlayerTalking(uuid) || lastTalk != null && System.currentTimeMillis() - lastTalk < delay;
+	}
+
 	//? if >=1.21.9 {
 	public static void renderHead(UUID uuid, AvatarRenderState renderState) {
 		((ResizablePlayer) renderState).talkingHeads$setTransform(transformOf(uuid));
+
+		if (shouldHideHelmet(uuid)) {
+			renderState.headEquipment = ItemStack.EMPTY;
+		}
+	}
+
+	public static void applyTransform(HumanoidModel<?> model, HeadTransform transform) {
+		((ResizablePlayer) model.head).talkingHeads$setTransform(transform);
+		((ResizablePlayer) model.hat).talkingHeads$setTransform(transform.splitOnly());
+		((EdgeGuardedPart) model.hat).talkingHeads$guardEdges(!transform.isDefault());
 	}
 	//?} else {
 	/*public static void renderHead(UUID uuid, HumanoidModel<?> model) {
-		HeadTransform transform = transformOf(uuid);
+		applyTransform(model, transformOf(uuid));
+	}
+
+	public static void applyTransform(HumanoidModel<?> model, HeadTransform transform) {
 		((ResizablePlayer) model.head).talkingHeads$setTransform(transform);
 		((ResizablePlayer) model.hat).talkingHeads$setTransform(transform);
 	}
 	*///?}
-
-	public static void renderHead(UUID uuid, PoseStack matrixStack) {
-		HeadTransform transform = transformOf(uuid);
-		matrixStack.scale((float) transform.scaleX(), (float) transform.scaleY(), (float) transform.scaleZ());
-	}
 
 }

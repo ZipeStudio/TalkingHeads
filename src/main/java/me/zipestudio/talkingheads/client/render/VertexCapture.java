@@ -7,9 +7,9 @@ import java.util.List;
 
 public class VertexCapture implements VertexConsumer {
 
-	private final List<float[]> vertices = new ArrayList<>();
+	private final List<Vertex> vertices = new ArrayList<>();
 
-	public List<float[]> vertices() {
+	public List<Vertex> vertices() {
 		return vertices;
 	}
 
@@ -17,14 +17,10 @@ public class VertexCapture implements VertexConsumer {
 		vertices.clear();
 	}
 
-	private void capture(float x, float y, float z, float u, float v, float normalX, float normalY, float normalZ) {
-		vertices.add(new float[]{x, y, z, u, v, normalX, normalY, normalZ});
-	}
-
 	//? if >=1.21 {
 	@Override
 	public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float normalX, float normalY, float normalZ) {
-		capture(x, y, z, u, v, normalX, normalY, normalZ);
+		vertices.add(new Vertex(x, y, z, u, v, normalX, normalY, normalZ));
 	}
 
 	@Override
@@ -71,7 +67,7 @@ public class VertexCapture implements VertexConsumer {
 	//?} else {
 	/*@Override
 	public void vertex(float x, float y, float z, float red, float green, float blue, float alpha, float u, float v, int overlay, int light, float normalX, float normalY, float normalZ) {
-		capture(x, y, z, u, v, normalX, normalY, normalZ);
+		vertices.add(new Vertex(x, y, z, u, v, normalX, normalY, normalZ));
 	}
 
 	@Override

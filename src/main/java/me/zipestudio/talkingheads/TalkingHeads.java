@@ -9,7 +9,7 @@ public class TalkingHeads {
 
 	public static final String MOD_NAME = /*$ mod_name*/ "Talking Heads";
 	public static final String MOD_ID = /*$ mod_id*/ "talkingheads";
-	public static final String MOD_VERSION = /*$ mod_version*/ "1.2.0+26.4+fabric";
+	public static final String MOD_VERSION = /*$ mod_version*/ "1.2.1+26.4+fabric";
 	public static final String MOD_AUTHORS = /*$ mod_authors*/ "ZipeStudio";
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);

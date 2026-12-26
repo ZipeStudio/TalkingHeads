@@ -1,12 +1,12 @@
 package me.zipestudio.talkingheads.utils.talkingheads;
 
 public record HeadTransform(double scaleX, double scaleY, double scaleZ, double pitch, double lift,
-		double splitHeight, double splitAngle, double splitLift) {
+		double splitHeight, double splitAngle, double splitLift, boolean liftWhole) {
 
 	public static final HeadTransform DEFAULT = new HeadTransform(1, 1, 1, 0, 0);
 
 	public HeadTransform(double scaleX, double scaleY, double scaleZ, double pitch, double lift) {
-		this(scaleX, scaleY, scaleZ, pitch, lift, 0, 0, 0);
+		this(scaleX, scaleY, scaleZ, pitch, lift, 0, 0, 0, false);
 	}
 
 	public static HeadTransform scale(double scaleX, double scaleY, double scaleZ) {
@@ -14,7 +14,7 @@ public record HeadTransform(double scaleX, double scaleY, double scaleZ, double 
 	}
 
 	public static HeadTransform split(double splitHeight, double splitAngle, double splitLift) {
-		return new HeadTransform(1, 1, 1, 0, 0, splitHeight, splitAngle, splitLift);
+		return new HeadTransform(1, 1, 1, 0, 0, splitHeight, splitAngle, splitLift, false);
 	}
 
 	public boolean isDefault() {
@@ -30,7 +30,11 @@ public record HeadTransform(double scaleX, double scaleY, double scaleZ, double 
 	}
 
 	public HeadTransform splitOnly() {
-		return isSplit() ? split(splitHeight, splitAngle, splitLift) : DEFAULT;
+		return isSplit() ? new HeadTransform(1, 1, 1, 0, 0, splitHeight, splitAngle, splitLift, liftWhole) : DEFAULT;
+	}
+
+	public HeadTransform forHelmet() {
+		return splitLift != 0 ? new HeadTransform(1, 1, 1, 0, 0, 0, 0, splitLift, true) : this;
 	}
 
 }

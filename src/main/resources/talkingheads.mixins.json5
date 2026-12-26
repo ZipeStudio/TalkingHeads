@@ -13,14 +13,24 @@
     "state.AvatarRendererMixin",
     "state.AvatarRenderStateMixin",
     "PlayerModelMixin",
+    "HumanoidModelMixin",
+    "SubmitNodeCollectionMixin",
     //?}
+    //? if <1.21.9 {
+    /*"PlayerMixin",
+    "compat.GeckoLibCompatMixin",
+    "compat.AccessoriesCompatMixin",
+    *///?}
 
     "ModelPartMixin",
     "AbstractClientPlayerEntityMixin",
     "MinecraftTickMixin",
     "HumanoidArmorLayerMixin",
     "compat.FiguraCompatMixin",
-    "compat.CPMCompatMixin"
+    "compat.CPMCompatMixin",
+    "compat.EMFCompatMixin",
+    "compat.CuriosCompatMixin",
+    "compat.TrinketsCompatMixin"
   ],
   "injectors": {
     "defaultRequire": 1
